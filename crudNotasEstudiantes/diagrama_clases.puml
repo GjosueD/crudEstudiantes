@@ -1,0 +1,120 @@
+@startuml
+title CRUD Notas de Estudiantes\nDiagrama de Clases (Strategy + Observer)
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam roundcorner 6
+
+class Main {
+    + {static} main(args : String[]) : void
+    - {static} inicializarDatosQuemados(servicio : EstudianteServicio) : void
+}
+
+package "modelo" {
+    class Estudiante {
+        - id : String
+        - apellidos : String
+        - nombres : String
+        - edad : int
+        - email : String
+        - notaP1 : double
+        - notaP2 : double
+        - notaP3 : double
+        - promedio : double
+        - resultado : String
+        + actualizarEvaluacionInterna(prom : double, res : String) : void
+        + estaAprobado() : boolean
+    }
+
+    class GeneradorId {
+        + {static} siguiente() : String
+        + {static} previsualizarConDesplazamiento(desp : int) : String
+    }
+}
+
+package "datos" {
+    interface EstudianteRepositorio {
+        + guardar(estudiante : Estudiante) : void
+        + buscarPorId(id : String) : Estudiante
+        + listar() : List<Estudiante>
+        + actualizar(estudiante : Estudiante) : boolean
+        + eliminar(id : String) : boolean
+    }
+
+    class EstudianteRepositorioMemoria {
+        - almacen : Map<String, Estudiante>
+    }
+}
+
+package "logica" {
+    interface EstrategiaEvaluacion <<Strategy>> {
+        + obtenerNombre() : String
+        + obtenerFormulaDescripcion() : String
+        + calcularPromedio(p1 : double, p2 : double, p3 : double) : double
+        + determinarResultado(promedio : double) : String
+    }
+
+    class EstrategiaPromedioSimple <<ConcreteStrategy>> {
+        + calcularPromedio(p1 : double, p2 : double, p3 : double) : double
+        + determinarResultado(promedio : double) : String
+    }
+
+    class EstrategiaPromedioPonderado <<ConcreteStrategy>> {
+        + calcularPromedio(p1 : double, p2 : double, p3 : double) : double
+        + determinarResultado(promedio : double) : String
+    }
+
+    interface SujetoEstudiantes <<Subject>> {
+        + suscribir(obs : ObservadorEstudiantes) : void
+        + desuscribir(obs : ObservadorEstudiantes) : void
+        + contarObservadores() : int
+    }
+
+    interface ObservadorEstudiantes <<Observer>> {
+        + alCambiarEstudiantes(tipoEvento : String, afectado : Estudiante) : void
+    }
+
+    class EstudianteServicio <<Context / ConcreteSubject>> {
+        - repositorio : EstudianteRepositorio
+        - estrategiaEvaluacion : EstrategiaEvaluacion
+        - observadores : List<ObservadorEstudiantes>
+        + cambiarEstrategiaEvaluacion(nueva : EstrategiaEvaluacion) : void
+        + registrarNuevo(...) : Estudiante
+        + actualizar(estudiante : Estudiante) : boolean
+        + eliminar(id : String) : boolean
+        + listarAprobados() : List<Estudiante>
+        + listarNoAprobados() : List<Estudiante>
+        + generarReporteAprobacionTexto() : String
+    }
+}
+
+package "presentacion" {
+    class EstudianteVentana <<ConcreteObserver>>
+    class PanelReporteAprobacion <<ConcreteObserver>>
+    class PanelVistaStrategy <<ConcreteObserver>>
+    class PanelVistaObserver <<ConcreteObserver>>
+    class EstudianteUI
+    class PruebaCrudNotasEstudiantes
+}
+
+EstudianteRepositorio <|.. EstudianteRepositorioMemoria
+EstrategiaEvaluacion <|.. EstrategiaPromedioSimple
+EstrategiaEvaluacion <|.. EstrategiaPromedioPonderado
+SujetoEstudiantes <|.. EstudianteServicio
+EstudianteServicio o--> EstrategiaEvaluacion : delega cálculo >
+EstudianteServicio --> EstudianteRepositorio : persiste >
+EstudianteServicio ..> GeneradorId : genera ID >
+EstudianteServicio o--> "0..*" ObservadorEstudiantes : notifica >
+ObservadorEstudiantes <|.. EstudianteVentana
+ObservadorEstudiantes <|.. PanelReporteAprobacion
+ObservadorEstudiantes <|.. PanelVistaStrategy
+ObservadorEstudiantes <|.. PanelVistaObserver
+EstudianteVentana *--> PanelReporteAprobacion
+EstudianteVentana *--> PanelVistaStrategy
+EstudianteVentana *--> PanelVistaObserver
+Main ..> EstudianteServicio : ensambla
+
+@enduml

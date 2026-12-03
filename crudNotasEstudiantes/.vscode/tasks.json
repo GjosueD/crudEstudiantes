@@ -1,0 +1,21 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Compilar con -Xlint:all -Werror",
+            "type": "shell",
+            "command": "if (!(Test-Path out)) { mkdir out | Out-Null }; javac -encoding UTF-8 -Xlint:all -Werror -d out (Get-ChildItem -Recurse -Filter *.java src).FullName; if ($LASTEXITCODE -eq 0) { Write-Host '[OK] Compilacion estricta superada: 0 errores y 0 advertencias (-Xlint:all -Werror)' -ForegroundColor Green }",
+            "options": {
+                "shell": {
+                    "executable": "powershell.exe",
+                    "args": ["-NoProfile", "-Command"]
+                }
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}

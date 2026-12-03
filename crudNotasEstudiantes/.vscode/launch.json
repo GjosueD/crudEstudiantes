@@ -1,0 +1,31 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "1. Iniciar Interfaz Gráfica (Main)",
+            "request": "launch",
+            "mainClass": "Main",
+            "projectName": "crudNotasEstudiantes",
+            "vmArgs": "-Dfile.encoding=UTF-8"
+        },
+        {
+            "type": "java",
+            "name": "2. Ejecutar Pruebas Automatizadas",
+            "request": "launch",
+            "mainClass": "presentacion.PruebaCrudNotasEstudiantes",
+            "projectName": "crudNotasEstudiantes",
+            "vmArgs": "-Dfile.encoding=UTF-8"
+        },
+        {
+            "type": "java",
+            "name": "3. Iniciar Modo Consola (Main --console)",
+            "request": "launch",
+            "mainClass": "Main",
+            "args": "--console",
+            "projectName": "crudNotasEstudiantes",
+            "console": "integratedTerminal",
+            "vmArgs": "-Dfile.encoding=UTF-8"
+        }
+    ]
+}
